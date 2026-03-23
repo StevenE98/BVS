@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  C1:
+    image: myapp_image
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: C1
+    ports:
+      - "8081:8080"
+    environment:
+      - OPERATION=ADD
+      - NEXT_HOST=C2
+    networks:
+      - appnet
+
+  C2:
+    image: myapp_image
+    container_name: C2
+    ports:
+      - "8082:8080"
+    environment:
+      - OPERATION=DOUBLE
+      - NEXT_HOST=C3
+    networks:
+      - appnet
+
+  C3:
+    image: myapp_image
+    container_name: C3
+    ports:
+      - "8083:8080"
+    environment:
+      - OPERATION=SUBTRACT
+      - NEXT_HOST=
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
