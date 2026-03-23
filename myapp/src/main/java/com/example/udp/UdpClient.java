@@ -23,6 +23,7 @@ public class UdpClient {
     }
 
     public void sendMessage(String msg) throws IOException {
+        System.out.println(msg);
         this.buf = msg.getBytes();
         DatagramPacket packet = new DatagramPacket(this.buf, this.buf.length, this.address, this.port);
         socket.send(packet);
