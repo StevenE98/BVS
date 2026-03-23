@@ -11,11 +11,10 @@ public class UdpServer {
     private byte[] buf = new byte[256];
     private int port = 8080;
 
-    public UdpServer() {
+    public UdpServer(int port) {
         try {
             socket = new DatagramSocket(port);
         } catch (SocketException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
     }
@@ -25,7 +24,7 @@ public class UdpServer {
 
         System.out.println("Waiting for message on localhost:" + port + "...");
         socket.receive(packet); // waits until a message is received
-        
+
         return new String(packet.getData(), 0, packet.getLength());
     }
 

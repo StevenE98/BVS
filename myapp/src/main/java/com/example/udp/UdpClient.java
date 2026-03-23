@@ -10,19 +10,21 @@ public class UdpClient {
     private DatagramSocket socket;
     private InetAddress address;
     private byte[] buf;
+    private int port;
 
-    public UdpClient(String addressToSend) {
+    public UdpClient(String addressToSend, int portToSend, String nextContainerName) {
         try {
-            socket = new DatagramSocket();
-            address = InetAddress.getByName(addressToSend);
+            this.socket = new DatagramSocket();
+            this.address = InetAddress.getByName(addressToSend);
+            this.port = portToSend;
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public void sendMessage(String msg) throws IOException {
-        buf = msg.getBytes();
-        DatagramPacket packet = new DatagramPacket(buf, buf.length, address, 4445);
+        this.buf = msg.getBytes();
+        DatagramPacket packet = new DatagramPacket(this.buf, this.buf.length, this.address, this.port);
         socket.send(packet);
     }
 }
