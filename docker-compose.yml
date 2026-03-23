@@ -12,6 +12,9 @@ services:
     environment:
       - OPERATION=ADD
       - NEXT_HOST=C2
+      - CURRENT_CONTAINER= C1
+      - RECEIVE_PORT= 9000
+      - SEND_PORT= 8080
     networks:
       - appnet
 
@@ -22,7 +25,10 @@ services:
       - "8082:8080/udp"
     environment:
       - OPERATION=DOUBLE
+      - CURRENT_CONTAINER= C2
       - NEXT_HOST=C3
+      - RECEIVE_PORT=8080
+      - SEND_PORT=8080
     networks:
       - appnet
 
@@ -33,7 +39,10 @@ services:
       - "8083:8080/udp"
     environment:
       - OPERATION=SUBTRACT
-      - NEXT_HOST=
+      - CURRENT_CONTAINER= C3
+      - NEXT_HOST=H
+      - RECEIVE_PORT=8080
+      - SEND_PORT=9001
     networks:
       - appnet
 
