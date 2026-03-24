@@ -1,0 +1,16 @@
+services:
+  C1:
+    ports:
+      - "9000:8080/tcp"
+    environment:
+      - MODE=TCP
+
+  C2:
+    environment:
+      - MODE=TCP
+
+  C3:
+    ports:
+      - "8080:8080/tcp"
+    environment:
+      - MODE=TCP

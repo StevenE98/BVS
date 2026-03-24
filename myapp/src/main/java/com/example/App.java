@@ -6,7 +6,7 @@ import com.example.tcp.Tcp;
 public class App {
 
     public static void main(String[] args) {
-        String mode = System.getenv("PROTOCOL");
+        String mode = System.getenv("MODE");
 
         if (mode.equals("UDP")) {
             new Udp().start();

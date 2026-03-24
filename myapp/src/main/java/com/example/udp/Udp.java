@@ -1,7 +1,6 @@
 package com.example.udp;
 
 import java.io.IOException;
-
 import com.example.Operations;
 
 public class Udp {
@@ -28,10 +27,11 @@ public class Udp {
         while (true) {
             try {
                 String msg = server.getMessage().trim();
+                int value = Integer.parseInt(msg);
 
-                System.out.println("[" + this.currentContainer +"] Received \"" + msg + "\". Performing operation \"" + this.operation + "\"");
+                System.out.println("[" + this.currentContainer +"] Received \"" + value + "\". Performing operation \"" + this.operation + "\"");
 
-                int operationResult = performOperation(operation, Integer.parseInt(msg));
+                int operationResult = performOperation(operation, value);
 
                 System.out.println("[" + this.currentContainer +"] Sending \"" + operationResult + "\" to " + this.nextContainer );
 
@@ -39,6 +39,8 @@ public class Udp {
                 
             } catch (IOException e) {
                 e.printStackTrace();
+            } catch (NumberFormatException e) {
+                System.out.println("Given value is not an integer. Try again");
             }
         }
     }

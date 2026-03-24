@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   C1:
     image: myapp_image
