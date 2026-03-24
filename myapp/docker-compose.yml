@@ -8,27 +8,27 @@ services:
       dockerfile: Dockerfile
     container_name: C1
     ports:
-      - "8081:8080/udp"
+      - "9000:8080/udp"
     environment:
+      - MODE=UDP
       - OPERATION=ADD
       - NEXT_HOST=C2
-      - CURRENT_CONTAINER= C1
+      - CURRENT_CONTAINER=C1
       - RECEIVE_PORT=8080
-      - SEND_PORT=8082
+      - SEND_PORT=8080
     networks:
       - appnet
 
   C2:
     image: myapp_image
     container_name: C2
-    ports:
-      - "8082:8080/udp"
     environment:
+      - MODE=UDP
       - OPERATION=DOUBLE
-      - CURRENT_CONTAINER= C2
+      - CURRENT_CONTAINER=C2
       - NEXT_HOST=C3
       - RECEIVE_PORT=8080
-      - SEND_PORT=8083
+      - SEND_PORT=8080
     networks:
       - appnet
 
@@ -36,12 +36,14 @@ services:
     image: myapp_image
     container_name: C3
     ports:
-      - "8083:8080/udp"
+      - "8080:8080/udp"
     environment:
+      - MODE=UDP
       - OPERATION=SUBTRACT
       - CURRENT_CONTAINER=C3
-      - NEXT_HOST=H
+      - NEXT_HOST=H       
       - RECEIVE_PORT=8080
+      - SEND_ADDRESS=172.17.0.1
       - SEND_PORT=9001
     networks:
       - appnet

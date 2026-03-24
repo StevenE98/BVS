@@ -12,7 +12,7 @@ public class UdpClient {
     private byte[] buf;
     private int port;
 
-    public UdpClient(String addressToSend, int portToSend, String nextContainerName) {
+    public UdpClient(String addressToSend, int portToSend) {
         try {
             this.socket = new DatagramSocket();
             this.address = InetAddress.getByName(addressToSend);
@@ -23,7 +23,6 @@ public class UdpClient {
     }
 
     public void sendMessage(String msg) throws IOException {
-        System.out.println(msg);
         this.buf = msg.getBytes();
         DatagramPacket packet = new DatagramPacket(this.buf, this.buf.length, this.address, this.port);
         socket.send(packet);

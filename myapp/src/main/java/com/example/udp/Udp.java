@@ -13,40 +13,30 @@ public class Udp {
     private final int sendPort;
 
     public Udp() {
-        this.address = "localhost";
-        this.operation = System.getenv("OPERATION") == null ? "HALF" : System.getenv("OPERATION");
-        this.currentContainer = System.getenv("CURRENT_CONTAINER") == null ? "C1" : System.getenv("CURRENT_CONTAINER");
-        this.nextContainer = System.getenv("NEXT_HOST") == "H" ? "" : System.getenv("NEXT_HOST");
-        this.receivePort = System.getenv("RECEIVE_PORT") == null ? 8080
-                : Integer.parseInt(System.getenv("RECEIVE_PORT"));
-        this.sendPort = System.getenv("SEND_PORT") == null ? 4445 : Integer.parseInt(System.getenv("RECEIVE_PORT"));
+        this.operation = System.getenv("OPERATION");
+        this.currentContainer = System.getenv("CURRENT_CONTAINER");
+        this.nextContainer = System.getenv("NEXT_HOST");
+        this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
+        this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
+        this.address = !this.nextContainer.equals("H") ? this.nextContainer : "172.17.0.1";
     }
 
     public void start() {
         UdpServer server = new UdpServer(receivePort);
-        UdpClient client = new UdpClient(address, sendPort, nextContainer);
+        UdpClient client = new UdpClient(address, sendPort);
 
         while (true) {
             try {
-                String msg = server.getMessage();
+                String msg = server.getMessage().trim();
 
-                // [0] -> Number
-                // [1] -> Container where this messsage is being sent to
-                String[] splitMsg = msg.split(",");
+                System.out.println("[" + this.currentContainer +"] Received \"" + msg + "\". Performing operation \"" + this.operation + "\"");
 
-                if (splitMsg.length > 1 && !splitMsg[1].replace("\n", "").equals(currentContainer)) {
-                    continue;
-                }
+                int operationResult = performOperation(operation, Integer.parseInt(msg));
 
-                int operationResult = performOperation(operation, Integer.parseInt(splitMsg[0].trim()));
+                System.out.println("[" + this.currentContainer +"] Sending \"" + operationResult + "\" to " + this.nextContainer );
 
-                if (!nextContainer.equals("H")) {
-                    String sendMsg = operationResult + "," + nextContainer;
-                    client.sendMessage(sendMsg);
-                }
-                else{
-                    client.sendMessage(String.valueOf(operationResult));
-                }
+                client.sendMessage(String.valueOf(operationResult));
+                
             } catch (IOException e) {
                 e.printStackTrace();
             }
