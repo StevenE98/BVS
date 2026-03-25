@@ -3,37 +3,28 @@ package com.example.tcp;
 import java.io.IOException;
 
 import com.example.Operations;
+import com.example.ProtocolSettings;
 
 public class Tcp {
 
-    private final String address;
     private final String operation;
     private final String nextContainer;
     private final int receivePort;
+    private final String sendAddress;
     private final int sendPort;
 
-    public Tcp(boolean isContainer) {
-        if (isContainer) {
-            // Container mode
-            this.operation = System.getenv("OPERATION");
-            this.nextContainer = System.getenv("NEXT_HOST");
-            this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
-            this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
-            this.address = !this.nextContainer.equals("H") ? this.nextContainer : "172.17.0.1";
-        } else {
-            // Debug mode
-            this.operation = "ADD";
-            this.receivePort = 9000;
-            this.nextContainer = "H";
-            this.sendPort = 9001;
-            this.address = "localhost";
-        }
+    public Tcp(ProtocolSettings settings) {
+        this.operation = settings.getOperation();
+        this.nextContainer = settings.getNextContainer();
+        this.receivePort = settings.getReceivePort();
+        this.sendAddress = settings.getSendAddress();
+        this.sendPort = settings.getSendPort();
     }
 
     public void start() {
 
-        TcpServer server = new TcpServer(receivePort);
-        TcpClient client = new TcpClient(address, sendPort);
+        TcpServer server = new TcpServer(this.receivePort);
+        TcpClient client = new TcpClient(this.sendAddress, this.sendPort);
 
         while (true) {
             try {
@@ -42,7 +33,7 @@ public class Tcp {
 
                 System.out.println("Received \"" + value + "\". Performing operation \"" + this.operation + "\"");
 
-                int operationResult = Operations.performOperation(operation, value);
+                int operationResult = Operations.performOperation(this.operation, value);
 
                 System.out.println("Sending \"" + operationResult + "\" to " + this.nextContainer);
 

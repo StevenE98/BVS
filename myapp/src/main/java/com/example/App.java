@@ -19,11 +19,13 @@ public class App {
             isContainer = false;
         }
 
+        ProtocolSettings settings = new ProtocolSettings(isContainer);
+
         if (mode.equals("UDP")) {
-            new Udp(isContainer).start();
+            new Udp(settings).start();
         } 
         else if (mode.equals("TCP")) {
-            new Tcp(isContainer).start();
+            new Tcp(settings).start();
         } 
         else {
             envVarInfo();
@@ -74,9 +76,13 @@ public class App {
         - SEND_ADDRESS=172.17.0.1               (this option is for C3, C1 and C2 will automatically use "localhost")
         - SEND_PORT=8080/9001                   (8080 for C1 and C2, 9001 for C3)
         
-        Note: using the netcat package, messages can be sent and received:
+        Note: using the netcat package, messages can be sent and received.
+        UDP:
         - Sending: nc -u localhost 9000
-        - Listening: nc -u -l 9001
+        - Listening: nc -u -l -k 9001
+        TCP:
+        - Sending: nc localhost 9000
+        - Listening: nc -l -k 9001
         \n
         """);
     }

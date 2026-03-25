@@ -3,35 +3,26 @@ package com.example.udp;
 import java.io.IOException;
 
 import com.example.Operations;
+import com.example.ProtocolSettings;
 
 public class Udp {
-    private final String address;
     private final String operation;
     private final String nextContainer;
     private final int receivePort;
+    private final String sendAddress;
     private final int sendPort;
 
-    public Udp(boolean isContainer) {
-        if (isContainer) {
-            // Container mode
-            this.operation = System.getenv("OPERATION");
-            this.nextContainer = System.getenv("NEXT_HOST");
-            this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
-            this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
-            this.address = !this.nextContainer.equals("H") ? this.nextContainer : "host.docker.internal";
-        } else {
-            // Debug mode
-            this.operation = "ADD";
-            this.receivePort = 9000;
-            this.nextContainer = "H";
-            this.sendPort = 9001;
-            this.address = "localhost";
-        }
+    public Udp(ProtocolSettings settings) {
+        this.operation = settings.getOperation();
+        this.nextContainer = settings.getNextContainer();
+        this.receivePort = settings.getReceivePort();
+        this.sendAddress = settings.getSendAddress();
+        this.sendPort = settings.getSendPort();
     }
 
     public void start() {
-        UdpServer server = new UdpServer(receivePort);
-        UdpClient client = new UdpClient(address, sendPort);
+        UdpServer server = new UdpServer(this.receivePort);
+        UdpClient client = new UdpClient(this.sendAddress, this.sendPort);
 
         while (true) {
             try {
@@ -40,7 +31,7 @@ public class Udp {
 
                 System.out.println("Received \"" + value + "\". Performing operation \"" + this.operation + "\"");
 
-                int operationResult = Operations.performOperation(operation, value);
+                int operationResult = Operations.performOperation(this.operation, value);
 
                 System.out.println("Sending \"" + operationResult + "\" to " + this.nextContainer);
 
