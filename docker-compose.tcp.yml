@@ -1,15 +1,18 @@
 services:
   C1:
+    image: myapp_tcp_image
     ports:
       - "9000:8080/tcp"
     environment:
       - MODE=TCP
 
   C2:
+    image: myapp_tcp_image
     environment:
       - MODE=TCP
 
   C3:
+    image: myapp_tcp_image
     ports:
       - "8080:8080/tcp"
     environment:

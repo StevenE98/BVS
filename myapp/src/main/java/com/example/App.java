@@ -1,35 +1,81 @@
 package com.example;
 
 import com.example.udp.Udp;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
 import com.example.tcp.Tcp;
 
 public class App {
 
     public static void main(String[] args) {
+
         String mode = System.getenv("MODE");
+
+        if (System.getenv("MODE") == null) {
+            mode = chooseDebugMode();
+        }
 
         if (mode.equals("UDP")) {
             new Udp().start();
-        }
-        else if (mode.equals("TCP")){
+        } else if (mode.equals("TCP")) {
             new Tcp().start();
-        }
-        else {
-            System.out.print(
-                """
-                For the correct working of this app, the following environmental variables are necessary\n
-                - MODE=UDP/TCP                          (protocol to be used)
-                - OPERATION=ADD/SUBTRACT/DOUBLE/HALF    (operation to be performed)
-                - CURRENT_CONTAINER=C1/C2/C3            (container name)
-                - NEXT_HOST=C2/C3/H                     (container where the message should be sent. H stands for "Host")
-                - RECEIVE_PORT=8080                     (docker internally was set to 8080)
-                - SEND_ADDRESS=172.17.0.1               (this option is for C3, C1 and C2 will automatically use "localhost")
-                - SEND_PORT=8080/9001                   (8080 for C1 and C2, 9001 for C3)
-                """
-            );
+        } else {
+            envVarInfo();
         }
 
+    }
+
+    public static String chooseDebugMode() {
+        BufferedReader r = new BufferedReader(new InputStreamReader(System.in));
+
+        envVarInfo();
+
+        while (true) {
+            try {
+                System.out.println("Choose Protocol to be debuged (TCP/UDP)");
+                String s;
+
+                s = r.readLine();
+
+                switch (s.trim().toUpperCase()) {
+                    case "TCP":
+                        return "TCP";
+
+                    case "UDP":
+                        return "UDP";
+
+                    default:
+                        System.out.println("Please write either \"TCP\" or \"UDP\"");
+                        break;
+                }
+            } catch (IOException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+
+        }
+    }
+
+    public static void envVarInfo() {
+        System.out.print(
+        """
+        For the correct working of this app on containers, the following environmental variables are necessary\n
+        - MODE=UDP/TCP                          (protocol to be used)
+        - OPERATION=ADD/SUBTRACT/DOUBLE/HALF    (operation to be performed)
+        - CURRENT_CONTAINER=C1/C2/C3            (container name)
+        - NEXT_HOST=C2/C3/H                     (container where the message should be sent. H stands for "Host")
+        - RECEIVE_PORT=8080                     (docker internally was set to 8080)
+        - SEND_ADDRESS=172.17.0.1               (this option is for C3, C1 and C2 will automatically use "localhost")
+        - SEND_PORT=8080/9001                   (8080 for C1 and C2, 9001 for C3)
         
+        Note: using the netcat package, messages can be sent and received:
+        - Sending: nc -u localhost 9000
+        - Listening: nc -u -l 9001
+        \n
+        """);
     }
 
 }

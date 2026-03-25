@@ -12,12 +12,21 @@ public class Udp {
     private final int sendPort;
 
     public Udp() {
-        this.operation = System.getenv("OPERATION");
-        this.currentContainer = System.getenv("CURRENT_CONTAINER");
-        this.nextContainer = System.getenv("NEXT_HOST");
-        this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
-        this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
-        this.address = !this.nextContainer.equals("H") ? this.nextContainer : "172.17.0.1";
+
+        this.address = "localhost";
+        this.operation = System.getenv("OPERATION") == null ? "ADD" : System.getenv("OPERATION");
+        this.currentContainer = System.getenv("CURRENT_CONTAINER") == null ? "C1" : System.getenv("CURRENT_CONTAINER");
+        this.nextContainer = System.getenv("NEXT_HOST") == "H" ? "" : System.getenv("NEXT_HOST");
+        this.receivePort = System.getenv("RECEIVE_PORT") == null ? 8080
+                : Integer.parseInt(System.getenv("RECEIVE_PORT"));
+        this.sendPort = System.getenv("SEND_PORT") == null ? 4445 : Integer.parseInt(System.getenv("RECEIVE_PORT"));
+        // this.operation = System.getenv("OPERATION");
+        // this.currentContainer = System.getenv("CURRENT_CONTAINER");
+        // this.nextContainer = System.getenv("NEXT_HOST");
+        // this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
+        // this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
+        // this.address = !this.nextContainer.equals("H") ? this.nextContainer :
+        // "172.17.0.1";
     }
 
     public void start() {
@@ -29,14 +38,16 @@ public class Udp {
                 String msg = server.getMessage().trim();
                 int value = Integer.parseInt(msg);
 
-                System.out.println("[" + this.currentContainer +"] Received \"" + value + "\". Performing operation \"" + this.operation + "\"");
+                System.out.println("[" + this.currentContainer + "] Received \"" + value + "\". Performing operation \""
+                        + this.operation + "\"");
 
-                int operationResult = performOperation(operation, value);
+                int operationResult = Operations.performOperation(operation, value);
 
-                System.out.println("[" + this.currentContainer +"] Sending \"" + operationResult + "\" to " + this.nextContainer );
+                System.out.println(
+                        "[" + this.currentContainer + "] Sending \"" + operationResult + "\" to " + this.nextContainer);
 
                 client.sendMessage(String.valueOf(operationResult));
-                
+
             } catch (IOException e) {
                 e.printStackTrace();
             } catch (NumberFormatException e) {
@@ -44,27 +55,4 @@ public class Udp {
             }
         }
     }
-
-    private int performOperation(String operation, int msgValue) {
-
-        switch (operation) {
-            case "ADD":
-                return Operations.addition(msgValue);
-            case "SUBTRACT":
-                return Operations.subtraction(msgValue);
-            case "DOUBLE":
-                return Operations.leftShift(msgValue);
-            case "HALF":
-                return Operations.rightShift(msgValue);
-            default:
-                throw new IllegalArgumentException();
-        }
-    }
 }
-
-
-
-
-
-
-
