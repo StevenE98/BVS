@@ -18,7 +18,7 @@ public class Udp {
             this.nextContainer = System.getenv("NEXT_HOST");
             this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
             this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
-            this.address = !this.nextContainer.equals("H") ? this.nextContainer : "172.17.0.1";
+            this.address = !this.nextContainer.equals("H") ? this.nextContainer : "host.docker.internal";
         } else {
             // Debug mode
             this.operation = "ADD";
