@@ -13,16 +13,20 @@ public class App {
     public static void main(String[] args) {
 
         String mode = System.getenv("MODE");
+        boolean isContainer = true;
 
         if (System.getenv("MODE") == null) {
             mode = chooseDebugMode();
+            isContainer = false;
         }
 
         if (mode.equals("UDP")) {
-            new Udp().start();
-        } else if (mode.equals("TCP")) {
-            new Tcp().start();
-        } else {
+            new Udp(isContainer).start();
+        } 
+        else if (mode.equals("TCP")) {
+            new Tcp(isContainer).start();
+        } 
+        else {
             envVarInfo();
         }
 
