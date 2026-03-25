@@ -9,25 +9,36 @@ import java.net.Socket;
 public class TcpServer {
 
     private ServerSocket serverSocket;
-    private Socket socket;
     private DataInputStream input = null;
     private int port = 8080;
     public TcpServer(int port) {
         try {
             this.port = port;
             this.serverSocket = new ServerSocket(port);
-            this.socket = this.serverSocket.accept();
-            input = new DataInputStream(
-                new BufferedInputStream(socket.getInputStream())
-            );
+            System.out.println("Server listening to port " + port);
+            
         } catch (IOException e) {
-            e.printStackTrace();
+            e.getMessage();
         }
     }
 
     public String getMessage() throws IOException {
-        System.out.println("Waiting for message on localhost:" + this.port + "...");
-        return this.input.readUTF();
-        
+        while (!serverSocket.isClosed()) {
+        try (Socket socket = serverSocket.accept();
+             DataInputStream input = new DataInputStream(
+                 new BufferedInputStream(socket.getInputStream()))) {
+
+            System.out.println(input.readUTF());
+            return input.readUTF();
+            
+
+
+            } catch (Exception e) {
+            e.getMessage();
+            }
+        }      
+        return null;  
     }
+        
+    
 }

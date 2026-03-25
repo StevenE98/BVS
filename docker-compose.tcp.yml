@@ -1,5 +1,8 @@
 services:
   C1:
+    depends_on:
+      C2:
+        condition: service_healthy
     image: myapp_tcp_image
     ports:
       - "9000:8080/tcp"
@@ -7,6 +10,14 @@ services:
       - MODE=TCP
 
   C2:
+    depends_on:
+      C3:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      interval: 2s
+      timeout: 30s
+      retries: 15
     image: myapp_tcp_image
     environment:
       - MODE=TCP
@@ -17,3 +28,8 @@ services:
       - "8080:8080/tcp"
     environment:
       - MODE=TCP
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      interval: 2s
+      timeout: 30s
+      retries: 15

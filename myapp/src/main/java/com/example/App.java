@@ -1,12 +1,11 @@
 package com.example;
 
-import com.example.udp.Udp;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
 import com.example.tcp.Tcp;
+import com.example.udp.Udp;
 
 public class App {
 

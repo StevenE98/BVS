@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile
     container_name: C1
     ports:
-      - "9000:8080/udp"
+      - "9000:8080/tcp"
     environment:
       - MODE=UDP
       - OPERATION=ADD
@@ -32,7 +32,7 @@ services:
     image: myapp_image
     container_name: C3
     ports:
-      - "8080:8080/udp"
+      - "8080:8080/tcp"
     environment:
       - MODE=UDP
       - OPERATION=SUBTRACT
