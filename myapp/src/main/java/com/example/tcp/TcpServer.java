@@ -1,8 +1,9 @@
 package com.example.tcp;
 
-import java.io.BufferedInputStream;
+import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -10,35 +11,30 @@ public class TcpServer {
 
     private ServerSocket serverSocket;
     private DataInputStream input = null;
-    private int port = 8080;
+    private int port;
     public TcpServer(int port) {
+        this.port = port;
         try {
-            this.port = port;
             this.serverSocket = new ServerSocket(port);
             System.out.println("Server listening to port " + port);
-            
-        } catch (IOException e) {
-            e.getMessage();
-        }
+        } catch (Exception e) {}
     }
 
     public String getMessage() throws IOException {
-        while (!serverSocket.isClosed()) {
-        try (Socket socket = serverSocket.accept();
-             DataInputStream input = new DataInputStream(
-                 new BufferedInputStream(socket.getInputStream()))) {
-
-            System.out.println(input.readUTF());
-            return input.readUTF();
-            
-
-
-            } catch (Exception e) {
-            e.getMessage();
-            }
-        }      
-        return null;  
-    }
+         while (true) {
+        Socket socket = serverSocket.accept();  // wartet auf Verbindung
         
-    
+        BufferedReader in = new BufferedReader(
+            new InputStreamReader(socket.getInputStream()));
+        
+        String message = in.readLine();  // wartet auf Nachricht
+        
+        if (message != null && !message.isEmpty()) {
+            socket.close();
+            return message;  // nur zurückgeben wenn echte Nachricht
+        }
+        
+        socket.close();
+    }
+}   
 }

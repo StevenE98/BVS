@@ -1,35 +1,36 @@
 package com.example.tcp;
 
-import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.net.Socket;
 
 public class TcpClient {
 
-    private Socket socket = null;
-    private DataOutputStream output = null;
     
+    private final String address;
+    private final int port;
 
     public TcpClient(String addressToSend, int portToSend) {
-    
-        try{
-            this.socket = new Socket(addressToSend, portToSend);
-            this.output = new DataOutputStream(socket.getOutputStream());
-            System.out.println("connected to: " + addressToSend + ":" + portToSend);
-        } catch (IOException e){
-            System.err.println("Connection failed: " + e.getMessage());
-        }
+        this.address = addressToSend;
+        this.port = portToSend;
+        
     }
 
     public void sendMessage(String msg) {
+        int retries = 100;
+        while (retries > 0) {
+        try (Socket socket = new Socket(address, port);
+            PrintWriter output = new PrintWriter(socket.getOutputStream(), true)) {
+            System.out.println("connected to: " + address + ":" + port);
+            output.println(msg); // sendet Text + "\n"
+            return;
 
-        try {
-            this.output.writeUTF(msg);
-            this.output.flush();
         } catch (IOException e) {
-            System.err.println("error while sending: " + e.getMessage());
+            System.err.println("Connection failed, retrying... (" + retries + ")");
+            retries--;
+            try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
         }
-
     }
 
+}
 }
