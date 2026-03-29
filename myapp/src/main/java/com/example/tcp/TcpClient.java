@@ -22,13 +22,15 @@ public class TcpClient {
         try (Socket socket = new Socket(address, port);
             PrintWriter output = new PrintWriter(socket.getOutputStream(), true)) {
             System.out.println("connected to: " + address + ":" + port);
-            output.println(msg); // sendet Text + "\n"
+            output.println(msg); 
             return;
 
         } catch (IOException e) {
             System.err.println("Connection failed, retrying... (" + retries + ")");
             retries--;
-            try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
+            try { Thread.sleep(1000); } catch (InterruptedException e2) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 

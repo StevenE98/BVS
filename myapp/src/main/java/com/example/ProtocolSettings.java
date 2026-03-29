@@ -30,7 +30,7 @@ public class ProtocolSettings{
             this.sendAddress = this.nextContainer;
         } else if (System.getProperty("os.name").contains("Linux")) {
             // Linux
-            this.sendAddress = "172.17.0.1";
+            this.sendAddress = "host.docker.internal";
         } else {
             // Windows/MacOS
             this.sendAddress = "host.docker.internal";
