@@ -17,7 +17,7 @@ public class TcpClient {
     }
 
     public void sendMessage(String msg) {
-        int retries = 100;
+        int retries = 60; 
         while (retries > 0) {
         try (Socket socket = new Socket(address, port);
             PrintWriter output = new PrintWriter(socket.getOutputStream(), true)) {
