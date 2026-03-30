@@ -71,10 +71,8 @@ durchf ̈uhren, C2 die Verdopplung und C3 die Subtraktion. Container C1 soll die
 gebnisse an C2 weiterleiten, C2 an C3 und C3 an den Host zur ̈uckgeben
 
 A2: 
-
+container myapp_image:
 ![container myapp_image](image-3.png)
-
-![ncat -u localhost 9000](image-4.png)
 
 
 Q3:  Container C1 und C3 sollen jeweils sich ein Port mit dem Host teilen, damit
@@ -86,25 +84,44 @@ Schicken Sie nun Daten an C1 und  ̈uberpr ̈ufen Sie, ob die Ergebnisse korrekt
 Verwenden Sie nc um UDP-Pakete an C1 zu senden und die Ergebnisse von C3 zu
 empfangen.
 
+A3:
+
+ncat -u localhost 9000:
+![ncat -u localhost 9000](image-4.png)
+
 Q4:  Ersetzen Sie die UDP-Sockets durch TCP-Sockets in Ihrem Programm. ̈Uberpr ̈ufen Sie, ob die Kommunikation zwischen den Containern und dem Host weiter-
 hin funktioniert. Erstellen Sie ein neues Docker-Image mit dem Namen myapp tcp image
 und verwenden Sie es in Ihrem Docker Compose-File.
 
+myapp_tcp_image:
 ![myapp_tcp_image](image.png)
 
+container Übersicht:
 ![container status](image-2.png)
 
+ncat localhost 9000:
 ![ncat localhost 9000](image-1.png)
 
 
 Q5:Beschreiben Sie kurz
 •die Unterschiede zwischen der Verwendung von TCP und UDP in Ihrem Pro-
 gramm in Bezug auf die Containerkommunikation und Start-up Verhalten.
-•die Eignung von reinen TCP und UDP f ̈ur verschiedene Anwendungsf ̈alle in verteilten Systemen.
-•wie sich ein Serialisierungsformat (z.B. JSON, Protobuf) auf die Kommunikation
-zwischen Containern in dieser Aufgabe auswirken w urde
 
-A5: 
+• Die Unterschiede zwischen TCP und UDP liegen sowohl in der Konfiguration als auch im Verbindungsverhalten. In der Docker Compose-Datei muss das Protokoll im ports-Parameter explizit angegeben werden, z.B. ports: "9000:8080/tcp". TCP erfordert außerdem, bevor Daten gesendet werden können, zunächst einen Verbindungsaufbau. In Java geschieht dies über ServerSocket (serverseitig) und Socket (clientseitig).
+Bei UDP hingegen ist kein Verbindungsaufbau notwendig. In Java wird dafür DatagramSocket und DatagramPacket verwendet. Der Client sendet Pakete direkt, ohne vorher eine Verbindung zum Server herzustellen.
+
+
+
+•die Eignung von reinen TCP und UDP fur verschiedene Anwendungsf ̈alle in verteilten Systemen. 
+
+TCP eignet sich überall dort, wo Datenvollständigkeit wichtiger ist als Geschwindigkeit. In verteilten Systemen bedeutet das: Microservice-Kommunikation via REST, Datenbankzugriffe, und alle Systeme, bei denen ein verlorenes Paket zu einem inkonsistenten Zustand führen würde (z.B. Banktransaktionen, Bestellvorgänge).
+UDP eignet sich dort, wo ein veraltetes oder verlorenes Paket schlimmer wäre als gar keins (typisch bei Echtzeit-Anwendungen).
+
+
+•wie sich ein Serialisierungsformat (z.B. JSON, Protobuf) auf die Kommunikation
+zwischen Containern in dieser Aufgabe auswirken wurde
+
+
 
 ## Description
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
