@@ -22,8 +22,7 @@ public class ProtocolSettings {
     // - Linux: 172.17.0.1 (default bridge)
     // - Windows+MacOS: host.docker.internal
     // Note: First we check Windows+MacOS and then Linux, as containers internally
-    // use Linux,
-    // which causes the ping used to check the default bridge to work.
+    // use Linux, which causes the ping used to check the default bridge to work.
     private void containerSettings() {
         this.operation = System.getenv("OPERATION");
         this.nextContainer = System.getenv("NEXT_HOST");
@@ -33,25 +32,30 @@ public class ProtocolSettings {
         String dockerWindowsBridgeAddress = "host.docker.internal";
         String dockerLinuxBridgeAddress = "172.17.0.1";
 
+        // Setting for C1/C2 container
         if (!this.nextContainer.equals("H")) {
-            // C1/C2 container
+            
             this.sendAddress = this.nextContainer;
             return;
+
         }
 
+        // Setting for C3 container, Windows/MacOS check
         try {
             if (InetAddress.getByName(dockerWindowsBridgeAddress).isReachable(5000)) {
-                // Windows/MacOS
+
                 this.sendAddress = dockerWindowsBridgeAddress;
                 return;
             }
         } catch (Exception e) {
             // e.printStackTrace();
         }
-
+        
+        // Setting for C3 container, Linux check
+        this.sendAddress = dockerLinuxBridgeAddress;
         try {
             if (InetAddress.getByName(dockerLinuxBridgeAddress).isReachable(5000)) {
-                // Linux
+
                 this.sendAddress = dockerLinuxBridgeAddress;
                 return;
             }
