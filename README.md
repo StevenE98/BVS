@@ -1,6 +1,64 @@
 # BvS-a1
+## Softwareanforderungen
+- Java 17
+- Docker Desktop (Windows) oder das Docker-Paket (Linux)
+- Maven 
+- nmap (Windows) oder das netcat-Paket (Linux)
+## Ausführung (Linux)
+### UDP
+1. Öffnen Sie drei Terminals und führen Sie die folgenden Befehle aus (in beliebiger Reihenfolge) ...
+    - UDP-Client-Terminal: ``nc -u localhost 9000`` 
+    - UDP-Server-Terminal: ``nc -u -l 9001``
+    - Container-Terminal: ``./start_myapp_udp.sh``
 
-## Name
+2. Geben Sie einen numerischen Wert auf dem UDP-Client ein
+
+3. Die Ergebnisse der Operation sollten auf dem UDP-Server-Terminal angezeigt werden. Informationen zu den durchgeführten Operationen sollten auf dem Container-Terminal angezeigt werden.
+### TCP
+1. Erstellen Sie 3 Terminals und führen Sie die folgenden Befehle **in der angegebenen Reihenfolge** aus ...
+    1. TCP-Server-Terminal: ``nc -l 9001``
+    2. Container-Terminal ``./start_myapp_tcp.sh`` 
+    3. TCP-Client-Terminal: ``nc localhost 9000``
+
+2. Geben Sie einen numerischen Wert auf dem TCP-Client ein
+
+3. Die Ergebnisse der Operation sollten auf dem TCP-Server-Terminal angezeigt werden. Informationen zu den durchgeführten Operationen sollten auf dem Container-Terminal angezeigt werden.
+
+## Ausführung (Windows)
+### UDP
+1. Öffnen Sie drei Terminalfenster (cmd/ps) und führen Sie die folgenden Befehle aus...
+    - zum Senden von Nachrichten: ``nc -u localhost 9000`` 
+    - zum Empfangen von Nachrichten: ``nc -u -l 9001``
+    - zum Ausführen der Container: <br>
+        ``cd myapp``<br>
+        ``mvn clean package`` (Java-Projekt kompilieren) <br>
+        ``cd ..`` <br>
+        ``docker compose down`` (falls die Container bereits vorhanden sind) <br>
+        ``docker compose build`` <br>
+        ``docker compose up`` <br>
+
+2. Geben Sie einen numerischen Wert auf dem UDP-Client ein
+
+3. Die Ergebnisse der Operation sollten auf dem UDP-Server-Terminal angezeigt werden. Informationen zu den durchgeführten Operationen sollten auf dem Container-Terminal angezeigt werden.
+
+### TCP
+1. Erstellen Sie 3 Terminals (cmd/ps) und führen Sie die folgenden Befehle **in der angegebenen Reihenfolge** aus ...
+    1. TCP-Server-Terminal: ``nc -l 9001``
+    2. Container-Terminal: <br>
+    ``cd myapp``<br>
+    ``mvn clean package`` (Java-Projekt kompilieren) <br>
+    ``cd ..`` <br>
+    ``docker compose -f docker-compose.yml -f docker-compose.tcp.yml down``<br>
+    ``docker compose -f docker-compose.yml -f docker-compose.tcp.yml build`` <br>
+    ``docker compose -f docker-compose.yml -f docker-compose.tcp.yml up``<br> 
+    3. TCP-Client-Terminal: ``nc localhost 9000``
+
+2. Geben Sie einen numerischen Wert auf dem TCP-Client ein
+
+3. Die Ergebnisse der Operation sollten auf dem TCP-Server-Terminal angezeigt werden. Informationen zu den durchgeführten Operationen sollten auf dem Container-Terminal angezeigt werden.
+
+# Aufgaben
+
 Aufgabe 01: Aufwärmübung Virtualisierung & Kommunikation
 
 > Q1: Schreiben Sie ein Programm (myapp) in Sprachen Ihrer Wahl, das einen UDP Socket aufmacht und auf Daten lauscht. Dieses Programm soll eine bestimmte mathematische Funktion implementieren und die auf jede empfangene Byte durchf ̈uhren
