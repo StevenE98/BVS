@@ -1,3 +1,11 @@
+#cd myapp
+#mvn clean package
+#cd ..
+
+#docker compose down
+#docker compose build
+#docker compose up
+
 services:
   C1:
     image: myapp_image
@@ -6,7 +14,7 @@ services:
       dockerfile: Dockerfile
     container_name: C1
     ports:
-      - "9000:8080/tcp"
+      - "9000:8080/udp"
     environment:
       - MODE=UDP
       - OPERATION=ADD
@@ -32,7 +40,7 @@ services:
     image: myapp_image
     container_name: C3
     ports:
-      - "8080:8080/tcp"
+      - "8080:8080/udp"
     environment:
       - MODE=UDP
       - OPERATION=SUBTRACT
