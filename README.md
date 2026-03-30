@@ -26,9 +26,9 @@ ncat -u localhost 9000:
 > Q5: Beschreiben Sie kurz 
 > 1. die Unterschiede zwischen der Verwendung von TCP und UDP in Ihrem Programm in Bezug auf die Containerkommunikation und Start-up Verhalten.
 > 2. die Eignung von reinen TCP und UDP für verschiedene Anwendungsfälle in verteilten Systemen.
-> 3. wie sich ein Serialisierungsformat (z.B. JSON, Protobuf) auf die Kommunikation zwischen Containern in dieser Aufgabe auswirken wurde
+> 3. wie sich ein Serialisierungsformat (z.B. JSON, Protobuf) auf die Kommunikation zwischen Containern in dieser Aufgabe auswirken wurde.
 
 A5: 
  1. Die Unterschiede zwischen TCP und UDP liegen sowohl in der Konfiguration als auch im Verbindungsverhalten. In der Docker Compose-Datei muss das Protokoll im ports-Parameter explizit angegeben werden, z.B. ports: "9000:8080/tcp". TCP erfordert außerdem, bevor Daten gesendet werden können, zunächst einen Verbindungsaufbau. In Java geschieht dies über ServerSocket (serverseitig) und Socket (clientseitig). Bei UDP hingegen ist kein Verbindungsaufbau notwendig. In Java wird dafür DatagramSocket und DatagramPacket verwendet. Der Client sendet Pakete direkt, ohne vorher eine Verbindung zum Server herzustellen.
  2. TCP eignet sich überall dort, wo Datenvollständigkeit wichtiger ist als Geschwindigkeit. In verteilten Systemen bedeutet das: Microservice-Kommunikation via REST, Datenbankzugriffe, und alle Systeme, bei denen ein verlorenes Paket zu einem inkonsistenten Zustand führen würde (z.B. Banktransaktionen, Bestellvorgänge). UDP eignet sich dort, wo ein veraltetes oder verlorenes Paket schlimmer wäre als gar keins (typisch bei Echtzeit-Anwendungen).
- 3. c 
+ 3. Das Serialisierungsformat beeinflusst die Effizienz der Kommunikation zwischen Containern. JSON überträgt Daten als lesbaren Text und verursacht dadurch einen höheren Overhead. Protobuf hingegen verwendet ein binäres Format, das weniger Bytes benötigt und somit die Netzwerklast reduziert sowie die Übertragung beschleunigt. Beide Container müssen dasselbe Format verwenden, damit die Daten korrekt interpretiert werden können. Der eigentliche Transport der Pakete erfolgt dabei weiterhin über TCP oder UDP. Das Serialisierungsformat beeinflusst nur den Inhalt, nicht den Transportweg.
