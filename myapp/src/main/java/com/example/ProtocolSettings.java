@@ -1,6 +1,8 @@
 package com.example;
 
-public class ProtocolSettings{
+import java.net.InetAddress;
+
+public class ProtocolSettings {
     private String operation;
     private String nextContainer;
     private int receivePort;
@@ -18,22 +20,43 @@ public class ProtocolSettings{
     // Containers can talk with each other using <containerName>:<port>.
     // C3, however, needs to talk the host directly, which depends on the OS used.
     // - Linux: 172.17.0.1 (default bridge)
-    // - Windows+MacOs: host.docker.internal
+    // - Windows+MacOS: host.docker.internal
+    // Note: First we check Windows+MacOS and then Linux, as containers internally
+    // use Linux,
+    // which causes the ping used to check the default bridge to work.
     private void containerSettings() {
         this.operation = System.getenv("OPERATION");
         this.nextContainer = System.getenv("NEXT_HOST");
         this.receivePort = Integer.parseInt(System.getenv("RECEIVE_PORT"));
         this.sendPort = Integer.parseInt(System.getenv("SEND_PORT"));
 
+        String dockerWindowsBridgeAddress = "host.docker.internal";
+        String dockerLinuxBridgeAddress = "172.17.0.1";
+
         if (!this.nextContainer.equals("H")) {
             // C1/C2 container
             this.sendAddress = this.nextContainer;
-        } else if (System.getProperty("os.name").contains("Linux")) {
-            // Linux
-            this.sendAddress = "host.docker.internal";
-        } else {
-            // Windows/MacOS
-            this.sendAddress = "host.docker.internal";
+            return;
+        }
+
+        try {
+            if (InetAddress.getByName(dockerWindowsBridgeAddress).isReachable(5000)) {
+                // Windows/MacOS
+                this.sendAddress = dockerWindowsBridgeAddress;
+                return;
+            }
+        } catch (Exception e) {
+            // e.printStackTrace();
+        }
+
+        try {
+            if (InetAddress.getByName(dockerLinuxBridgeAddress).isReachable(5000)) {
+                // Linux
+                this.sendAddress = dockerLinuxBridgeAddress;
+                return;
+            }
+        } catch (Exception e) {
+            // e.printStackTrace();
         }
     }
 
@@ -56,7 +79,7 @@ public class ProtocolSettings{
     public int getReceivePort() {
         return receivePort;
     }
-    
+
     public int getSendPort() {
         return sendPort;
     }
