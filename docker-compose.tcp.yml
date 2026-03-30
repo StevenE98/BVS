@@ -1,10 +1,3 @@
-#cd myapp
-#mvn clean package
-#cd ..
-
-#docker compose -f docker-compose.yml -f docker-compose.tcp.yml down
-#docker compose -f docker-compose.yml -f docker-compose.tcp.yml build
-#docker compose -f docker-compose.yml -f docker-compose.tcp.yml up
 services:
   C1:
     depends_on:
@@ -21,9 +14,9 @@ services:
       C3:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      test: ["CMD", "pgrep", "java"]
       interval: 2s
-      timeout: 30s
+      timeout: 2s
       retries: 15
     image: myapp_tcp_image
     environment:
@@ -33,10 +26,11 @@ services:
     image: myapp_tcp_image
     ports:
       - "8080:8080/tcp"
+      - "5005:5005"
     environment:
       - MODE=TCP
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      test: ["CMD", "pgrep", "java"]
       interval: 2s
-      timeout: 30s
+      timeout: 2s
       retries: 15

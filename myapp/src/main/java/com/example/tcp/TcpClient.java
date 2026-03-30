@@ -6,33 +6,21 @@ import java.net.Socket;
 
 public class TcpClient {
 
-    
-    private final String address;
-    private final int port;
+    private Socket socket;
+    private PrintWriter output;
 
     public TcpClient(String addressToSend, int portToSend) {
-        this.address = addressToSend;
-        this.port = portToSend;
-        
-    }
-
-    public void sendMessage(String msg) {
-        int retries = 60; 
-        while (retries > 0) {
-        try (Socket socket = new Socket(address, port);
-            PrintWriter output = new PrintWriter(socket.getOutputStream(), true)) {
-            System.out.println("connected to: " + address + ":" + port);
-            output.println(msg); 
-            return;
-
+        try {
+            socket = new Socket(addressToSend, portToSend);
+            output = new PrintWriter(socket.getOutputStream(), true);
+            System.out.println("[Client] Connected to: " + addressToSend + ":" + portToSend);
         } catch (IOException e) {
-            System.err.println("Connection failed, retrying... (" + retries + ")");
-            retries--;
-            try { Thread.sleep(1000); } catch (InterruptedException e2) {
-                Thread.currentThread().interrupt();
-            }
+            e.printStackTrace();
+            System.exit(portToSend);
         }
     }
 
-}
+    public void sendMessage(String msg) {
+        output.println(msg);
+    }
 }
