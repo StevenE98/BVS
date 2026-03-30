@@ -3,10 +3,7 @@ package com.example.udp;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.SocketException;
-
-import com.example.App;
 
 public class UdpServer {
 
@@ -25,11 +22,11 @@ public class UdpServer {
     public String getMessage() throws IOException {
         DatagramPacket packet = new DatagramPacket(buf, buf.length);
 
-        try {
+        /*try {
                 System.out.println("Windows IP:" + InetAddress.getByName("host.docker.internal").isReachable(5000));
             } catch (IOException ex) {
                 System.getLogger(App.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-            }
+            }*/
    
         System.out.println("Waiting for message on localhost:" + port + "...");
         socket.receive(packet); // waits until a message is received
