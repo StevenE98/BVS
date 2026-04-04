@@ -46,8 +46,8 @@ services:
       - OPERATION=SUBTRACT
       - NEXT_HOST=H       
       - RECEIVE_PORT=8080
-      - SEND_ADDRESS=172.17.0.1
       - SEND_PORT=9001
+      - HOST_OS=linux #linux/macos/windows
     networks:
       - appnet
 

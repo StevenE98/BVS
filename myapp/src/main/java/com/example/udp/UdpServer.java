@@ -22,7 +22,7 @@ public class UdpServer {
     public String getMessage() throws IOException {
         DatagramPacket packet = new DatagramPacket(buf, buf.length);
    
-        System.out.println("Waiting for message on localhost:" + port + "...");
+        System.out.println("\nWaiting for message on localhost:" + port + "...");
         socket.receive(packet); // waits until a message is received
 
         return new String(packet.getData(), 0, packet.getLength());
