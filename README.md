@@ -4,6 +4,7 @@
 - Docker Desktop (Windows) oder das Docker-Paket (Linux)
 - Maven 
 - nmap (Windows) oder das netcat-Paket (Linux)
+
 ## Container-Umgebungsvariablen
 Damit diese App auf Containern einwandfrei funktioniert, sind die folgenden Umgebungsvariablen erforderlich („/“ dient zur Trennung weiterer gültiger Argumente)
 - ``MODE=UDP/TCP``                          (zu verwendendes Protokoll)
@@ -12,9 +13,12 @@ Damit diese App auf Containern einwandfrei funktioniert, sind die folgenden Umge
 - ``RECEIVE_PORT=8080``                     (interner Port für Docker)
 - ``SEND_PORT=8080/9001``                   (8080 für C1 und C2, 9001 für C3)
 - ``HOST_OS=linux/macos/windows``           (Nur für C3, wird verwendet, um ordnungsgemäß mit dem Netcat-Server des Hosts zu kommunizieren)
-## Preparations
-Before running this program, it is recommended to alter the ``HOST_OS`` environmental variable found on the ``docker-compose.yml`` file (e.g.: ``HOST_OS=windows``). While code is present to detect the host operative system, it sometimes does not work correctly. Not doing so can cause the C3 container to not correctly connect to the host's netcat server.
+
+## Vorbereitungen
+Bevor dieses Programm ausgeführt wird, wird empfohlen, die Umgebungsvariable ``HOST_OS`` in der Datei ``docker-compose.yml`` anzupassen (z. B.: ``HOST_OS=windows``). Obwohl Code vorhanden ist, um das Betriebssystem des Hosts zu erkennen, funktioniert dieser manchmal nicht korrekt. Ohne diese Anpassung kann es vorkommen, dass der C3-Container keine korrekte Verbindung zum Netcat-Server des Hosts herstellen kann.
+
 ## Ausführung (Linux)
+
 ### UDP
 1. Öffnen Sie drei Terminals und führen Sie die folgenden Befehle aus (in beliebiger Reihenfolge) ...
     - UDP-Client-Terminal: ``nc -u localhost 9000`` 
@@ -24,6 +28,7 @@ Before running this program, it is recommended to alter the ``HOST_OS`` environm
 2. Geben Sie einen numerischen Wert auf dem UDP-Client ein
 
 3. Die Ergebnisse der Operation sollten auf dem UDP-Server-Terminal angezeigt werden. Informationen zu den durchgeführten Operationen sollten auf dem Container-Terminal angezeigt werden.
+
 ### TCP
 1. Erstellen Sie 3 Terminals und führen Sie die folgenden Befehle **in der angegebenen Reihenfolge** aus ...
     1. TCP-Server-Terminal: ``nc -l 9001``
@@ -35,6 +40,7 @@ Before running this program, it is recommended to alter the ``HOST_OS`` environm
 3. Die Ergebnisse der Operation sollten auf dem TCP-Server-Terminal angezeigt werden. Informationen zu den durchgeführten Operationen sollten auf dem Container-Terminal angezeigt werden.
 
 ## Ausführung (Windows)
+
 ### UDP
 1. Öffnen Sie drei Terminalfenster (cmd/ps) und führen Sie die folgenden Befehle aus...
     - zum Senden von Nachrichten: ``nc -u localhost 9000`` 

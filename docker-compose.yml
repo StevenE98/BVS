@@ -47,7 +47,7 @@ services:
       - NEXT_HOST=H       
       - RECEIVE_PORT=8080
       - SEND_PORT=9001
-      - HOST_OS=linux #linux/macos/windows
+      - HOST_OS= #linux/macos/windows
     networks:
       - appnet
 

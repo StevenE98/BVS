@@ -47,7 +47,7 @@ public class ProtocolSettings {
         String envVarHostOs = System.getenv("HOST_OS");
 
         // Try 1: check OS through environmental variables (containers)
-        if (envVarHostOs != null) {
+        if (envVarHostOs != null && !envVarHostOs.isEmpty()) {
             switch (envVarHostOs) {
                 case "linux":
                     this.sendAddress = dockerLinuxBridgeAddress;
