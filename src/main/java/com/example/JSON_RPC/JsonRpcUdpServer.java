@@ -1,0 +1,48 @@
+package com.example.JSON_RPC;
+
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.SocketException;
+
+import com.example.DTOs.JsonRpcRequestDTO;
+import com.google.gson.Gson;
+
+public class JsonRpcUdpServer {
+
+    private DatagramSocket socket;
+    private byte[] buf = new byte[256];
+    private int port;
+    private Gson gson = new Gson();
+
+    public JsonRpcUdpServer(int port) {
+        try {
+            this.port = port;
+            socket = new DatagramSocket(port);
+        } catch (SocketException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public JsonRpcRequestDTO getRequest(){
+
+        JsonRpcRequestDTO request = null;
+
+        try {
+            DatagramPacket packet = new DatagramPacket(buf, buf.length);
+
+            System.out.println("\nWaiting for JSON-RPC request on localhost:" + port + "...");
+            socket.receive(packet); // waits until a message is received
+
+            String json = new String(packet.getData(), 0, packet.getLength());
+
+            request = gson.fromJson(json, JsonRpcRequestDTO.class);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return request;
+
+    }
+
+}
