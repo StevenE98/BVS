@@ -14,6 +14,7 @@ import com.example.DTOs.OperationDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/math")
@@ -37,9 +38,8 @@ public class OperationController {
             @Parameter(name = "b", description = "Right operand")
     })
     @GetMapping("/calculate")
-    public long calculate(@RequestParam String operation, @RequestParam long a, @RequestParam long b) {
-        System.out.println("Test");
-        return service.calculate(operation, a, b);
+    public long calculate(@RequestParam String operation, @RequestParam long a, @RequestParam long b, HttpServletRequest request) {
+        return service.calculate(operation, a, b, request.getRemoteAddr());
     }
 
     @Operation(summary = ControllerDescriptions.addOperationSummary, parameters = {
@@ -56,5 +56,12 @@ public class OperationController {
     @DeleteMapping("/operation")
     public void deprecateOperation(@RequestParam String operation) {
         service.deprecateOperation(operation);
+    }
+
+    @GetMapping("/total-costs")
+    public long getTotalCost(HttpServletRequest request){
+        String ip = request.getRemoteAddr();
+        System.out.println(ip.toString());
+        return service.getUserCostsDTO(ip.toString()).getCostCurrent();
     }
 }

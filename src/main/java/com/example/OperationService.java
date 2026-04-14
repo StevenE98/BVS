@@ -1,16 +1,20 @@
 package com.example;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.example.DTOs.UserCostsDTO;
 import com.example.DTOs.OperationDTO;
 
 @Service
 public class OperationService {
-    private final Map<String, OperationDTO> operations = new HashMap<>();
+    private final Map<String, OperationDTO> operations = new HashMap<String, OperationDTO>();
+    private Map<UUID, UserCostsDTO> userCosts = new HashMap<UUID, UserCostsDTO>();
 
     public OperationService() {
         this.operations.put("+", new OperationDTO("+", 2, false));
@@ -27,7 +31,6 @@ public class OperationService {
 
     public void addOperation(String name) {
         OperationDTO operationDTO = getOperation(name);
-
         this.operations.put(name, new OperationDTO(name, operationDTO.getCost(), false));
     }
 
@@ -37,30 +40,72 @@ public class OperationService {
         this.operations.put(name, new OperationDTO(name, dto.getCost(), true));
     }
 
-    public long calculate(String operation, long a, long b) {
+    public long calculate(String operation, long a, long b, String ip) {
         OperationDTO operationDto = getOperation(operation);
 
         if (operationDto.getDeprecated()) {
             throw new IllegalStateException("Operation " + operation + " is deprecated");
         }
 
+        long result = 0;
+
         switch (operationDto.getName()) {
             case "+":
-                return Operations.addition(a, b);
+                result = Operations.addition(a, b);
+                break;
+
             case "-":
-                return Operations.subtraction(a, b);
+                result = Operations.subtraction(a, b);
+                break;
+
             case "*":
-                return Operations.multiplication(a, b);
+                result = Operations.multiplication(a, b);
+                break;
+
             case "/":
-                return Operations.division(a, b);
+                result = Operations.division(a, b);
+                break;
+
             case "!":
-                return Operations.factorial(a);
+                result = Operations.factorial(a);
+                break;
+
             case "^":
-                return Operations.potentiation(a, b);
+                result = Operations.potentiation(a, b);
+                break;
+
             default:
                 throw new IllegalArgumentException("Unknown Operation");
         }
 
+        // Update user costs
+        UserCostsDTO userCosts = getUserCostsDTO(ip);
+        long updatedCosts = operationDto.getCost() + userCosts.getCostCurrent();
+        UserCostsDTO updatedUserCosts = new UserCostsDTO(userCosts.getUuid(), userCosts.getCostLimit(), updatedCosts);
+        this.userCosts.put(userCosts.getUuid(), updatedUserCosts);
+
+        //TODO: If costs >= limit -> send message through websocket to warn client
+
+        return result;
+    }
+
+    public UserCostsDTO getUserCostsDTO(String ip){
+        UUID uuid = getUuidFromIp(ip);
+
+        UserCostsDTO userCosts = this.userCosts.get(uuid);
+
+        if (userCosts == null) {
+            userCosts = new UserCostsDTO(uuid, 0, 0);
+            this.userCosts.put(uuid, userCosts);
+        }
+
+        return userCosts;
+    }
+
+    public void setUserCostsLimitForIp(String ip, long limit){
+        UserCostsDTO userCostsDTO = getUserCostsDTO(ip);
+        UserCostsDTO newUserCostsDTO = new UserCostsDTO(userCostsDTO.getUuid(), limit, userCostsDTO.getCostCurrent());
+        this.userCosts.put(userCostsDTO.getUuid(), newUserCostsDTO);
     }
     //private OperationDTO getCost ()
     private OperationDTO getOperation(String operationName) {
@@ -72,4 +117,9 @@ public class OperationService {
 
         return operationDto;
     }
+
+    private UUID getUuidFromIp(String ip){
+        return UUID.nameUUIDFromBytes(ip.getBytes(StandardCharsets.UTF_8));
+    }
+
 }

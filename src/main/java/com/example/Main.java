@@ -20,11 +20,7 @@ public class Main {
 			}
 		};
 
-		//Thread websockethandler = new Thread () 
-			//public void run () 
-
-		
-
+		restApi.start();
 		
 	}
 

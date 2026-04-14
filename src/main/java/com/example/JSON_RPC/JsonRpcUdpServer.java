@@ -6,6 +6,7 @@ import java.net.DatagramSocket;
 import java.net.SocketException;
 
 import com.example.DTOs.JsonRpcRequestDTO;
+import com.example.DTOs.JsonRpcUdpRequestDTO;
 import com.google.gson.Gson;
 
 public class JsonRpcUdpServer {
@@ -24,12 +25,13 @@ public class JsonRpcUdpServer {
         }
     }
 
-    public JsonRpcRequestDTO getRequest(){
+    public JsonRpcUdpRequestDTO getIncomingRequest(){
 
         JsonRpcRequestDTO request = null;
-
+        DatagramPacket packet = null;
+        
         try {
-            DatagramPacket packet = new DatagramPacket(buf, buf.length);
+            packet = new DatagramPacket(buf, buf.length);
 
             System.out.println("\nWaiting for JSON-RPC request on localhost:" + port + "...");
             socket.receive(packet); // waits until a message is received
@@ -41,8 +43,7 @@ public class JsonRpcUdpServer {
             e.printStackTrace();
         }
 
-        return request;
-
+        return new JsonRpcUdpRequestDTO(request, packet.getAddress(), packet.getPort());
     }
 
 }

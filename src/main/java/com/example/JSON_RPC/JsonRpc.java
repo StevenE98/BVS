@@ -6,6 +6,7 @@ import com.example.OperationService;
 import com.example.DTOs.JsonRpcErrorDTO;
 import com.example.DTOs.JsonRpcRequestDTO;
 import com.example.DTOs.JsonRpcResponseDTO;
+import com.example.DTOs.JsonRpcUdpRequestDTO;
 
 public class JsonRpc {
 
@@ -19,7 +20,8 @@ public class JsonRpc {
 
         while (true) {
             JsonRpcResponseDTO response = null;
-            JsonRpcRequestDTO request = server.getRequest();
+            JsonRpcUdpRequestDTO allRequestData = server.getIncomingRequest();
+            JsonRpcRequestDTO request = allRequestData.getRequestDto();
             
             try {
                 if (request.getJsonrpc() == null || !request.getJsonrpc().equals("2.0")) {
@@ -31,7 +33,7 @@ public class JsonRpc {
                     continue;
                 }
             
-            handleRequest(request);
+            handleRequest(request, allRequestData.getSenderAddress().toString());
             } catch (Exception e) {
                 e.printStackTrace();
                 response = new JsonRpcResponseDTO(
@@ -41,7 +43,7 @@ public class JsonRpc {
         }
     }
 
-    private JsonRpcResponseDTO handleRequest(JsonRpcRequestDTO request){
+    private JsonRpcResponseDTO handleRequest(JsonRpcRequestDTO request, String ip){
         try {
             Map<String, Object> map = null;
             String operation = null;
@@ -87,7 +89,7 @@ public class JsonRpc {
                     a = (long) map.get("a");
                     b = (long) map.get("b");
 
-                    long result = service.calculate(operation, a, b);
+                    long result = service.calculate(operation, a, b, ip);
 
                     return new JsonRpcResponseDTO(result, request.getId());
 
