@@ -8,13 +8,14 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.example.DTOs.UserCostsDTO;
 import com.example.DTOs.OperationDTO;
+import com.example.DTOs.UserCostsDTO;
+import com.example.Websocket.MyWebSocketHandler;
 
 @Service
 public class OperationService {
-    private final Map<String, OperationDTO> operations = new HashMap<String, OperationDTO>();
-    private Map<UUID, UserCostsDTO> userCosts = new HashMap<UUID, UserCostsDTO>();
+    private final Map<String, OperationDTO> operations = new HashMap<>();
+    private final Map<UUID, UserCostsDTO> userCosts = new HashMap<>();
 
     public OperationService() {
         this.operations.put("+", new OperationDTO("+", 2, false));
@@ -84,8 +85,14 @@ public class OperationService {
         UserCostsDTO updatedUserCosts = new UserCostsDTO(userCosts.getUuid(), userCosts.getCostLimit(), updatedCosts);
         this.userCosts.put(userCosts.getUuid(), updatedUserCosts);
 
-        //TODO: If costs >= limit -> send message through websocket to warn client
-
+        if (updatedCosts >= userCosts.getCostLimit()) {
+            try {
+                MyWebSocketHandler.sendToAll("Kostenlimit " + userCosts.getCostLimit() + " erreicht! Aktuell: " + updatedCosts);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        
         return result;
     }
 
@@ -95,7 +102,7 @@ public class OperationService {
         UserCostsDTO userCosts = this.userCosts.get(uuid);
 
         if (userCosts == null) {
-            userCosts = new UserCostsDTO(uuid, 0, 0);
+            userCosts = new UserCostsDTO(uuid, 1000, 0);
             this.userCosts.put(uuid, userCosts);
         }
 
