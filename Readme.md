@@ -1,5 +1,5 @@
 Websocket als Client starten:  
-im Browser F12 Console öffnen:
+im Browser `F12` Console öffnen:
 
 ```javascript
 let socket = new WebSocket("ws://localhost:8082/ws");
