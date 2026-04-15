@@ -15,8 +15,7 @@ public class Main {
 		};
 
 		Thread jsonRpcServer = new Thread(){
-			
-            public void run(){
+			public void run(){
 
 			}
 		};
