@@ -4,6 +4,7 @@ import java.util.Collection;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -64,4 +65,12 @@ public class OperationController {
         System.out.println(ip.toString());
         return service.getUserCostsDTO(ip.toString()).getCostCurrent();
     }
+
+    @PostMapping("/reset-costs")
+    public void resetCosts(HttpServletRequest request){
+        String ip = request.getRemoteAddr();
+        System.out.println(ip.toString());
+        service.setUserCosts(ip.toString(), 0);
+    }
+
 }

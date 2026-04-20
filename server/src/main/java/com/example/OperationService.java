@@ -102,7 +102,7 @@ public class OperationService {
         UserCostsDTO userCosts = this.userCosts.get(uuid);
 
         if (userCosts == null) {
-            userCosts = new UserCostsDTO(uuid, 1000, 0);
+            userCosts = new UserCostsDTO(uuid, Long.MAX_VALUE, 0);
             this.userCosts.put(uuid, userCosts);
         }
 
@@ -111,10 +111,10 @@ public class OperationService {
 
     public void setUserCostsLimitForIp(String ip, long limit){
         UserCostsDTO userCostsDTO = getUserCostsDTO(ip);
-        UserCostsDTO newUserCostsDTO = new UserCostsDTO(userCostsDTO.getUuid(), limit, userCostsDTO.getCostCurrent());
+        UserCostsDTO newUserCostsDTO = new UserCostsDTO(userCostsDTO.getUuid(), Math.abs(limit), userCostsDTO.getCostCurrent());
         this.userCosts.put(userCostsDTO.getUuid(), newUserCostsDTO);
     }
-    //private OperationDTO getCost ()
+
     private OperationDTO getOperation(String operationName) {
         OperationDTO operationDto = this.operations.get(operationName);
 
@@ -123,6 +123,13 @@ public class OperationService {
         }
 
         return operationDto;
+    }
+
+    public void setUserCosts(String ip, long newValue){
+        UserCostsDTO userCosts = getUserCostsDTO(ip);
+        UserCostsDTO newUserCosts = new UserCostsDTO(userCosts.getUuid(), userCosts.getCostLimit(), 0);
+        this.userCosts.remove(userCosts.getUuid());
+        this.userCosts.put(newUserCosts.getUuid(), newUserCosts);
     }
 
     private UUID getUuidFromIp(String ip){
