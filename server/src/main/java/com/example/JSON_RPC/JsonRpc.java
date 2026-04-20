@@ -28,18 +28,19 @@ public class JsonRpc {
                     response = new JsonRpcResponseDTO(
                         new JsonRpcErrorDTO(-32600, "Invalid JSON-RPC version. Expected 2.0"),
                         request.getId());
-
-                    client.sendResponse(response);
-                    continue;
                 }
-            
-            handleRequest(request, allRequestData.getSenderAddress().toString());
+                else{
+                    response = handleRequest(request, allRequestData.getSenderAddress().toString());
+                }          
+
             } catch (Exception e) {
                 e.printStackTrace();
                 response = new JsonRpcResponseDTO(
                         new JsonRpcErrorDTO(-32603, e.getClass().getSimpleName()),
                         request.getId());
             }  
+            
+            client.sendResponse(response);
         }
     }
 
