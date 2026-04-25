@@ -37,6 +37,7 @@ public class JsonRpcUdpServer {
             socket.receive(packet); // waits until a message is received
 
             String json = new String(packet.getData(), 0, packet.getLength());
+            System.out.println(packet);
 
             request = gson.fromJson(json, JsonRpcRequestDTO.class);
         } catch (IOException e) {

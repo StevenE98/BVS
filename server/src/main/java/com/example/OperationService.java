@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.DTOs.OperationDTO;
 import com.example.DTOs.UserCostsDTO;
-import com.example.Websocket.MyWebSocketHandler;
+import com.example.Websocket.WsServer;
 
 @Service
 public class OperationService {
@@ -87,7 +87,7 @@ public class OperationService {
 
         if (updatedCosts >= userCosts.getCostLimit()) {
             try {
-                MyWebSocketHandler.sendToAll("Kostenlimit " + userCosts.getCostLimit() + " erreicht! Aktuell: " + updatedCosts);
+                WsServer.sendToAll("Kostenlimit " + userCosts.getCostLimit() + " erreicht! Aktuell: " + updatedCosts);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -102,7 +102,7 @@ public class OperationService {
         UserCostsDTO userCosts = this.userCosts.get(uuid);
 
         if (userCosts == null) {
-            userCosts = new UserCostsDTO(uuid, Long.MAX_VALUE, 0);
+            userCosts = new UserCostsDTO(uuid, 1000, 0); //Long.MAX_VALUE
             this.userCosts.put(uuid, userCosts);
         }
 

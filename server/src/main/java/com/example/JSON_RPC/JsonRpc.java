@@ -2,11 +2,11 @@ package com.example.JSON_RPC;
 
 import java.util.Map;
 
-import com.example.OperationService;
 import com.example.DTOs.JsonRpcErrorDTO;
 import com.example.DTOs.JsonRpcRequestDTO;
 import com.example.DTOs.JsonRpcResponseDTO;
 import com.example.DTOs.JsonRpcUdpRequestDTO;
+import com.example.OperationService;
 
 public class JsonRpc {
 
@@ -15,7 +15,6 @@ public class JsonRpc {
     private OperationService service = new OperationService();
 
     public void start() {
-        JsonRpcUdpClient client = new JsonRpcUdpClient(this.sendAddress, this.port);
         JsonRpcUdpServer server = new JsonRpcUdpServer(this.port);
 
         while (true) {
@@ -23,6 +22,9 @@ public class JsonRpc {
             JsonRpcUdpRequestDTO allRequestData = server.getIncomingRequest();
             JsonRpcRequestDTO request = allRequestData.getRequestDto();
             
+            JsonRpcUdpClient client = new JsonRpcUdpClient(
+            allRequestData.getSenderAddress().getHostAddress(),
+            allRequestData.getSenderPort());
             try {
                 if (request.getJsonrpc() == null || !request.getJsonrpc().equals("2.0")) {
                     response = new JsonRpcResponseDTO(
@@ -87,8 +89,9 @@ public class JsonRpc {
                     map = (Map<String, Object>) request.getParams();
 
                     operation = (String) map.get("operation");
-                    a = (long) map.get("a");
-                    b = (long) map.get("b");
+                    a = ((Number) map.get("a")).longValue();
+                    b = ((Number) map.get("b")).longValue();
+
 
                     long result = service.calculate(operation, a, b, ip);
 
