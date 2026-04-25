@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.SocketException;
+import java.net.UnknownHostException;
 
 import com.example.DTOs.JsonRpcResponseDTO;
 import com.google.gson.Gson;
@@ -20,7 +22,7 @@ public class JsonRpcUdpClient {
             this.socket = new DatagramSocket();
             this.address = InetAddress.getByName(addressToSend);
             this.port = portToSend;
-        } catch (Exception e) {
+        } catch (SocketException | UnknownHostException e) {
             e.printStackTrace();
         }
     }

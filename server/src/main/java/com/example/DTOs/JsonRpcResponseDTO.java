@@ -30,10 +30,10 @@ package com.example.DTOs;
  */
 
 public class JsonRpcResponseDTO{
-    private String jsonrpc;
-    private Object result;
-    private JsonRpcErrorDTO error;
-    private Object id;
+    private final String jsonrpc;
+    private final Object result;
+    private final JsonRpcErrorDTO error;
+    private final Object id;
 
     public JsonRpcResponseDTO(Object result, Object id) {
         this.jsonrpc = "2.0";

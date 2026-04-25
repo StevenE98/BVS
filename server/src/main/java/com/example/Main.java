@@ -25,9 +25,13 @@ public class Main {
 			}
 		};
 
-		Thread wsServer = new Thread(() -> {
-            new WsServer().start();
-        });
+		Thread wsServer = new Thread(){
+			@Override
+			public void run(){
+            	new WsServer().start();
+			}
+		};
+
 
         restApi.setName("thread-rest");
         jsonRpcServer.setName("thread-jsonrpc");

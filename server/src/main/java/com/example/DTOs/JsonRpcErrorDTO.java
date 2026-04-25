@@ -35,8 +35,8 @@ package com.example.DTOs;
  */
 
 public class JsonRpcErrorDTO {
-    private int errorCode;
-    private String message;
+    private final int errorCode;
+    private final String message;
 
     public JsonRpcErrorDTO(int errorCode, String message){
         this.errorCode = errorCode;

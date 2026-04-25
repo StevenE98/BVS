@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.OperationService;
 import com.example.DTOs.OperationDTO;
+import com.example.OperationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -62,15 +62,15 @@ public class OperationController {
     @GetMapping("/total-costs")
     public long getTotalCost(HttpServletRequest request){
         String ip = request.getRemoteAddr();
-        System.out.println(ip.toString());
-        return service.getUserCostsDTO(ip.toString()).getCostCurrent();
+        System.out.println(ip);
+        return service.getUserCostsDTO(ip).getCostCurrent();
     }
 
     @PostMapping("/reset-costs")
     public void resetCosts(HttpServletRequest request){
         String ip = request.getRemoteAddr();
-        System.out.println(ip.toString());
-        service.setUserCosts(ip.toString(), 0);
+        System.out.println(ip);
+        service.setUserCosts(ip, 0);
     }
 
 }

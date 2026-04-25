@@ -37,10 +37,10 @@ package com.example.DTOs;
  */
 
 public class JsonRpcRequestDTO {
-    private String jsonrpc;
-    private String method;
-    private Object params;
-    private Object id;
+    private final String jsonrpc;
+    private final String method;
+    private final Object params;
+    private final Object id;
 
     JsonRpcRequestDTO(String jsonrpc, String method, Object params, Object id){
         this.jsonrpc = jsonrpc;

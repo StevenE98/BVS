@@ -3,9 +3,9 @@ package com.example.DTOs;
 import java.util.UUID;
 
 public class UserCostsDTO {
-    private UUID uuid;
-    private long costLimit;
-    private long costCurrent;
+    private final UUID uuid;
+    private final long costLimit;
+    private final long costCurrent;
 
     public UserCostsDTO(UUID uuid, long costLimit, long costCurrent){
         this.uuid = uuid;

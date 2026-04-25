@@ -1,9 +1,9 @@
 package com.example.DTOs;
 
 public class OperationDTO {
-    private String name;
-    private int cost;
-    private boolean deprecated;
+    private final String name;
+    private final int cost;
+    private final boolean deprecated;
 
     public OperationDTO(String name, int cost, boolean deprecated){
         this.name = name;

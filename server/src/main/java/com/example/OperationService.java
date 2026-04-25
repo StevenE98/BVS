@@ -51,32 +51,19 @@ public class OperationService {
         long result = 0;
 
         switch (operationDto.getName()) {
-            case "+":
-                result = Operations.addition(a, b);
-                break;
+            case "+" -> result = Operations.addition(a, b);
 
-            case "-":
-                result = Operations.subtraction(a, b);
-                break;
+            case "-" -> result = Operations.subtraction(a, b);
 
-            case "*":
-                result = Operations.multiplication(a, b);
-                break;
+            case "*" -> result = Operations.multiplication(a, b);
 
-            case "/":
-                result = Operations.division(a, b);
-                break;
+            case "/" -> result = Operations.division(a, b);
 
-            case "!":
-                result = Operations.factorial(a);
-                break;
+            case "!" -> result = Operations.factorial(a);
 
-            case "^":
-                result = Operations.potentiation(a, b);
-                break;
+            case "^" -> result = Operations.potentiation(a, b);
 
-            default:
-                throw new IllegalArgumentException("Unknown Operation");
+            default -> throw new IllegalArgumentException("Unknown Operation");
         }
 
         // Update user costs
