@@ -1,4 +1,4 @@
-package com.example.Websocket;  // ← muss mit dem Ordner übereinstimmen
+package com.example.Websocket;
 
 import java.net.InetSocketAddress;
 import java.util.List;

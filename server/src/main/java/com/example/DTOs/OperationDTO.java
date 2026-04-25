@@ -2,7 +2,7 @@ package com.example.DTOs;
 
 public class OperationDTO {
     private final String name;
-    private final int cost;
+    private int cost;
     private final boolean deprecated;
 
     public OperationDTO(String name, int cost, boolean deprecated){

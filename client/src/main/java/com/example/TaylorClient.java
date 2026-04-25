@@ -5,6 +5,8 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -103,7 +105,28 @@ public class TaylorClient {
     }
 
     public static void main(String[] args) throws Exception {
+        HttpClient httpClient = HttpClient.newHttpClient();
+
+        HttpRequest resetRequest = HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:8080/math/reset-costs"))
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build();
+        httpClient.send(resetRequest, HttpResponse.BodyHandlers.ofString());
+        System.out.println("Kosten zurückgesetzt");
+
         TaylorClient client = new TaylorClient();
         client.computeExp(40, 50);
+
+        // Reset costs
+        httpClient.send(resetRequest, HttpResponse.BodyHandlers.ofString());
+        System.out.println("Kosten zurückgesetzt");
+
+        // Total costs
+        HttpRequest totalRequest = HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:8080/math/total-costs"))
+            .GET()
+            .build();
+        HttpResponse<String> response = httpClient.send(totalRequest, HttpResponse.BodyHandlers.ofString());
+        System.out.println("Gesamtkosten: " + response.body());
     }
 }
