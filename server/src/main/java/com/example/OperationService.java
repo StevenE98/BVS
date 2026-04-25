@@ -89,7 +89,7 @@ public class OperationService {
         UserCostsDTO userCosts = this.userCosts.get(uuid);
 
         if (userCosts == null) {
-            userCosts = new UserCostsDTO(uuid, 1000, 0); //Long.MAX_VALUE
+            userCosts = new UserCostsDTO(uuid, 9999, 0); //Long.MAX_VALUE
             this.userCosts.put(uuid, userCosts);
         }
 

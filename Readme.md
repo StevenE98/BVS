@@ -9,3 +9,5 @@ socket.onopen = () => console.log("Verbunden!");
 
 socket.onmessage = (msg) => console.log("WS:", msg.data);
 ```
+
+setmaxcost = OperationService(92)
