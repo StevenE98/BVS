@@ -19,7 +19,7 @@ public class RpcClient {
         Gson gson = new GsonBuilder().serializeNulls().create();
 
         try (DatagramSocket socket = new DatagramSocket()) {
-            InetAddress address = InetAddress.getByName("localhost");
+            InetAddress address = InetAddress.getByName("server");
 
             // Request 1: 3 ^ 4
             JsonRpcRequestDto<CalculateParamsDto> r1 = new JsonRpcRequestDto<CalculateParamsDto>("calculate",

@@ -7,18 +7,25 @@ import java.net.http.HttpResponse;
 
 public class Main {
     public static void main(String[] args) {
+
+        try { // warten 10 sek bis server in container ausgeführt wird
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }  // 10 Sekunden
+
         try {
             HttpClient httpClient = HttpClient.newHttpClient();
 
-            // TODO: replace HTTP request with JSON-RPC request
+            // get total cost
             HttpRequest totalRequest = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:8080/math/total-costs"))
+                    .uri(URI.create("http://server:8080/math/total-costs"))
                     .GET()
                     .build();
 
-            // TODO: replace HTTP request with JSON-RPC request
+            // reset total cost
             HttpRequest resetRequest = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:8080/math/reset-costs"))
+                    .uri(URI.create("http://server:8080/math/reset-costs"))
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
 
@@ -39,7 +46,6 @@ public class Main {
             System.out.println("Kosten zurückgesetzt");
 
             // Kosten nachher anzeigen
-            // TODO: replace HTTP request with JSON-RPC request
             response = httpClient.send(totalRequest, HttpResponse.BodyHandlers.ofString()); // ← kein neues
                                                                                             // 'HttpResponse'
             System.out.println("Gesamtkosten nachher: " + response.body());

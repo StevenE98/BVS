@@ -28,7 +28,7 @@ public class TaylorClient {
 
     public TaylorClient() throws Exception {
         this.socket = new DatagramSocket();
-        this.address = InetAddress.getByName("localhost");
+        this.address = InetAddress.getByName("server");
         this.gson = new GsonBuilder().serializeNulls().create();
         connectWebSocket();
     }
@@ -37,7 +37,7 @@ public class TaylorClient {
     private void connectWebSocket() throws Exception {
         HttpClient httpClient = HttpClient.newHttpClient();
 
-        String url = "ws://localhost:8082";
+        String url = "ws://server:8082";
 
         httpClient.newWebSocketBuilder()
                 .buildAsync(URI.create(url), new WebSocket.Listener() {
@@ -80,6 +80,12 @@ public class TaylorClient {
         DatagramPacket datagramPacket = new DatagramPacket(respBuf, respBuf.length);
         socket.receive(datagramPacket);
 
+        Thread.sleep(2);
+        if (limitReached.get()) {  //avoid race condition
+        throw new IllegalStateException("Kostenlimit erreicht! Operation abgebrochen");
+    }
+
+
         String jsonResponse = new String(datagramPacket.getData(), 0, datagramPacket.getLength());
 
         JsonRpcResponseDTO response = gson.fromJson(jsonResponse, JsonRpcResponseDTO.class);
@@ -97,6 +103,9 @@ public class TaylorClient {
 
         try {
             for (int n = 0; n <= N; n++) {
+                if (limitReached.get()) { //race condition
+                throw new IllegalStateException("Kostenlimit erreicht! Operation abgebrochen");
+            }
                 long xPowN = (n == 0) ? 1 : calculate("^", x, n);
                 long nFac = (n == 0) ? 1 : calculate("!", n, 0);
                 long term = calculate("/", xPowN, nFac);
