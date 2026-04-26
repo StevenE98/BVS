@@ -1,6 +1,5 @@
 name: bvs-a2
 
-version: '3'
 services:
   server:
     build:
