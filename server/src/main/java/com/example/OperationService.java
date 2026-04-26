@@ -1,23 +1,29 @@
 package com.example;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
-import org.springframework.stereotype.Service;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.example.DTOs.OperationDTO;
 import com.example.DTOs.UserCostsDTO;
 import com.example.Websocket.WsServer;
 
-@Service
 public class OperationService {
-    private final Map<String, OperationDTO> operations = new HashMap<>();
-    private final Map<UUID, UserCostsDTO> userCosts = new HashMap<>();
+    private final Map<String, OperationDTO> operations = new ConcurrentHashMap<>();
+    private final Map<UUID, UserCostsDTO> userCosts = new ConcurrentHashMap<>();
 
-    public OperationService() {
+    private static OperationService operationService = null;
+
+    public static OperationService getInstance(){
+        if (operationService == null) {
+            operationService = new OperationService();
+        }
+
+        return operationService;
+    }
+
+    private OperationService() {
         this.operations.put("+", new OperationDTO("+", 2, false));
         this.operations.put("-", new OperationDTO("-", 3, false));
         this.operations.put("*", new OperationDTO("*", 25, false));
@@ -41,7 +47,7 @@ public class OperationService {
         this.operations.put(name, new OperationDTO(name, dto.getCost(), true));
     }
 
-    public long calculate(String operation, long a, long b, String ip) {
+    public long calculate(String operation, long a, long b, String stringUuid) {
         OperationDTO operationDto = getOperation(operation);
 
         if (operationDto.getDeprecated()) {
@@ -67,7 +73,7 @@ public class OperationService {
         }
 
         // Update user costs
-        UserCostsDTO userCosts = getUserCostsDTO(ip);
+        UserCostsDTO userCosts = getUserCostsDTO(stringUuid);
         long updatedCosts = operationDto.getCost() + userCosts.getCostCurrent();
         UserCostsDTO updatedUserCosts = new UserCostsDTO(userCosts.getUuid(), userCosts.getCostLimit(), updatedCosts);
         this.userCosts.put(userCosts.getUuid(), updatedUserCosts);
@@ -83,8 +89,8 @@ public class OperationService {
         return result;
     }
 
-    public UserCostsDTO getUserCostsDTO(String ip){
-        UUID uuid = getUuidFromIp(ip);
+    public UserCostsDTO getUserCostsDTO(String stringUuid){
+        UUID uuid = getUuidFromString(stringUuid);
 
         UserCostsDTO userCosts = this.userCosts.get(uuid);
 
@@ -96,8 +102,8 @@ public class OperationService {
         return userCosts;
     }
 
-    public void setUserCostsLimitForIp(String ip, long limit){
-        UserCostsDTO userCostsDTO = getUserCostsDTO(ip);
+    public void setUserCostsLimitForIp(String stringUuid, long limit){
+        UserCostsDTO userCostsDTO = getUserCostsDTO(stringUuid);
         UserCostsDTO newUserCostsDTO = new UserCostsDTO(userCostsDTO.getUuid(), Math.abs(limit), userCostsDTO.getCostCurrent());
         this.userCosts.put(userCostsDTO.getUuid(), newUserCostsDTO);
     }
@@ -112,15 +118,15 @@ public class OperationService {
         return operationDto;
     }
 
-    public void setUserCosts(String ip, long newValue){
-        UserCostsDTO userCosts = getUserCostsDTO(ip);
+    public void setUserCosts(String stringUuid, long newValue){
+        UserCostsDTO userCosts = getUserCostsDTO(stringUuid);
         UserCostsDTO newUserCosts = new UserCostsDTO(userCosts.getUuid(), userCosts.getCostLimit(), 0);
         this.userCosts.remove(userCosts.getUuid());
         this.userCosts.put(newUserCosts.getUuid(), newUserCosts);
     }
 
-    private UUID getUuidFromIp(String ip){
-        return UUID.nameUUIDFromBytes(ip.getBytes(StandardCharsets.UTF_8));
+    private UUID getUuidFromString(String stringUuid){
+        return UUID.fromString(stringUuid);
     }
 
 }

@@ -5,11 +5,16 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
+import java.util.UUID;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.example.DTOs.CalculateParamsDto;
+import com.example.DTOs.JSON_RPC.JsonRpcRequestDto;
+import com.example.DTOs.JSON_RPC.JsonRpcResponseDTO;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 public class TaylorClient {
 
@@ -17,21 +22,25 @@ public class TaylorClient {
     private final InetAddress address;
     private final int port = 8081;
     private int idCounter = 1;
-
-    // Flag: wird true sobald WebSocket "Kostenlimit erreicht" meldet
     private final AtomicBoolean limitReached = new AtomicBoolean(false);
+    private final String uuid = UUID.nameUUIDFromBytes("4711".getBytes()).toString();
+    private Gson gson;
 
     public TaylorClient() throws Exception {
         this.socket = new DatagramSocket();
         this.address = InetAddress.getByName("localhost");
+        this.gson = new GsonBuilder().serializeNulls().create();
         connectWebSocket();
     }
 
-    // ── WebSocket verbinden ──────────────────────────────────────
+    // WebSocket verbinden
     private void connectWebSocket() throws Exception {
         HttpClient httpClient = HttpClient.newHttpClient();
+
+        String url = "ws://localhost:8082";
+
         httpClient.newWebSocketBuilder()
-                .buildAsync(URI.create("ws://localhost:8082"), new WebSocket.Listener() {
+                .buildAsync(URI.create(url), new WebSocket.Listener() {
                     @Override
                     public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
                         String msg = data.toString();
@@ -48,37 +57,38 @@ public class TaylorClient {
                     }
                 }).join();
 
-        System.out.println("[WebSocket] Verbunden mit ws://localhost:8082");
+        System.out.println("[WebSocket] Verbunden mit "+ url);
     }
 
-    // ── JSON-RPC Request ─────────────────────────────────────────
+    // JSON-RPC Request
     private long calculate(String operation, long a, long b) throws Exception {
-        // Vor jedem Request prüfen ob Limit erreicht
+
         if (limitReached.get()) {
             throw new IllegalStateException("Kostenlimit erreicht! Operation abgebrochen");
         }
 
-        String request = String.format(
-                "{\"jsonrpc\":\"2.0\",\"method\":\"calculate\",\"params\":{\"operation\":\"%s\",\"a\":%d,\"b\":%d},\"id\":%d}",
-                operation, a, b, idCounter++);
+        JsonRpcRequestDto<CalculateParamsDto> request = new JsonRpcRequestDto<CalculateParamsDto>("calculate",
+                new CalculateParamsDto(operation, a, b, uuid), idCounter++);
 
-        byte[] buf = request.getBytes();
+        //Send request
+        String json = this.gson.toJson(request);
+        byte[] buf = json.getBytes();
         socket.send(new DatagramPacket(buf, buf.length, address, port));
 
+        // Await response
         byte[] respBuf = new byte[1024];
-        DatagramPacket response = new DatagramPacket(respBuf, respBuf.length);
-        socket.receive(response);
+        DatagramPacket datagramPacket = new DatagramPacket(respBuf, respBuf.length);
+        socket.receive(datagramPacket);
 
-        String json = new String(response.getData(), 0, response.getLength());
-        String resultStr = json.replaceAll(".*\"result\":(\\-?[0-9]+).*", "$1");
+        String jsonResponse = new String(datagramPacket.getData(), 0, datagramPacket.getLength());
 
-        Thread.sleep(50);
+        JsonRpcResponseDTO response = gson.fromJson(jsonResponse, JsonRpcResponseDTO.class);
 
-        if (limitReached.get()) {
-            throw new IllegalStateException("Kostenlimit erreicht! Operation abgebrochen");
+        if (response.getError() != null) {
+            throw new IllegalArgumentException(response.getError().getMessage());
         }
 
-        return Long.parseLong(resultStr);
+        return ((Double) response.getResult()).longValue();
     }
 
     public void computeExp(long x, int N) throws Exception {
@@ -103,38 +113,4 @@ public class TaylorClient {
             System.out.println("Bisheriges Ergebnis: e^" + x + " = " + sum);
         }
     }
-
-    public static void main(String[] args) throws Exception {
-        HttpClient httpClient = HttpClient.newHttpClient();
-
-        HttpRequest totalRequest = HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:8080/math/total-costs"))
-            .GET()
-            .build();
-
-        HttpRequest resetRequest = HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:8080/math/reset-costs"))
-            .POST(HttpRequest.BodyPublishers.noBody())
-            .build();
-
-        // Kosten vorher anzeigen
-        HttpResponse<String> response = httpClient.send(totalRequest, HttpResponse.BodyHandlers.ofString());
-        System.out.println("Gesamtkosten vorher: " + response.body());
-
-        // Reset
-        httpClient.send(resetRequest, HttpResponse.BodyHandlers.ofString());
-        System.out.println("Kosten zurückgesetzt");
-
-        // Taylor berechnen
-        TaylorClient client = new TaylorClient();
-        client.computeExp(40, 50);
-
-        // Reset nach Berechnung
-        httpClient.send(resetRequest, HttpResponse.BodyHandlers.ofString());
-        System.out.println("Kosten zurückgesetzt");
-
-        // Kosten nachher anzeigen
-        response = httpClient.send(totalRequest, HttpResponse.BodyHandlers.ofString());  // ← kein neues 'HttpResponse'
-        System.out.println("Gesamtkosten nachher: " + response.body());
-        }
-    }
+}

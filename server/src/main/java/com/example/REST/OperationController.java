@@ -1,6 +1,7 @@
 package com.example.REST;
 
 import java.util.Collection;
+import java.util.UUID;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,17 +16,13 @@ import com.example.OperationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/math")
 public class OperationController {
 
-    private final OperationService service;
-
-    public OperationController(OperationService service) {
-        this.service = service;
-    }
+    private final OperationService service = OperationService.getInstance();
+    private final String uuid = UUID.nameUUIDFromBytes("4711".getBytes()).toString();
 
     @Operation(summary = ControllerDescriptions.getOperationsSummary)
     @GetMapping("/operations")
@@ -39,8 +36,8 @@ public class OperationController {
             @Parameter(name = "b", description = "Right operand")
     })
     @GetMapping("/calculate")
-    public long calculate(@RequestParam String operation, @RequestParam long a, @RequestParam long b, HttpServletRequest request) {
-        return service.calculate(operation, a, b, request.getRemoteAddr());
+    public long calculate(@RequestParam String operation, @RequestParam long a, @RequestParam long b) {
+        return service.calculate(operation, a, b, uuid);
     }
 
     @Operation(summary = ControllerDescriptions.addOperationSummary, parameters = {
@@ -60,17 +57,13 @@ public class OperationController {
     }
 
     @GetMapping("/total-costs")
-    public long getTotalCost(HttpServletRequest request){
-        String ip = request.getRemoteAddr();
-        System.out.println(ip);
-        return service.getUserCostsDTO(ip).getCostCurrent();
+    public long getTotalCost(){
+        return service.getUserCostsDTO(uuid).getCostCurrent();
     }
 
     @PostMapping("/reset-costs")
-    public void resetCosts(HttpServletRequest request){
-        String ip = request.getRemoteAddr();
-        System.out.println(ip);
-        service.setUserCosts(ip, 0);
+    public void resetCosts(){
+        service.setUserCosts(uuid, 0);
     }
 
 }
