@@ -9,15 +9,16 @@ import java.net.UnknownHostException;
 
 import com.example.DTOs.JsonRpcResponseDTO;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
-public class JsonRpcUdpClient {
+public class ServerJsonRpcSend {
     private DatagramSocket socket;
     private InetAddress address;
     private byte[] buf;
     private int port;
-    private Gson gson = new Gson();
+    private Gson gson = new GsonBuilder().serializeNulls().create();
 
-    public JsonRpcUdpClient(String addressToSend, int portToSend) {
+    public ServerJsonRpcSend(String addressToSend, int portToSend) {
         try {
             this.socket = new DatagramSocket();
             this.address = InetAddress.getByName(addressToSend);

@@ -3,7 +3,7 @@ package com.example;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import com.example.JSON_RPC.JsonRpc;
+import com.example.JSON_RPC.ServerJsonRpc;
 import com.example.Websocket.WsServer;
 
 @SpringBootApplication
@@ -21,7 +21,7 @@ public class Main {
 		Thread jsonRpcServer = new Thread(){
 			@Override
 			public void run(){
-    			new JsonRpc().start();
+    			new ServerJsonRpc().start();
 			}
 		};
 
@@ -31,8 +31,7 @@ public class Main {
             	new WsServer().start();
 			}
 		};
-
-
+		
         restApi.setName("thread-rest");
         jsonRpcServer.setName("thread-jsonrpc");
         wsServer.setName("thread-websocket");

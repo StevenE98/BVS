@@ -9,14 +9,14 @@ import com.example.DTOs.JsonRpcRequestDTO;
 import com.example.DTOs.JsonRpcUdpRequestDTO;
 import com.google.gson.Gson;
 
-public class JsonRpcUdpServer {
+public class ServerJsonRpcReceive {
 
     private DatagramSocket socket;
     private byte[] buf = new byte[256];
     private int port;
     private Gson gson = new Gson();
 
-    public JsonRpcUdpServer(int port) {
+    public ServerJsonRpcReceive(int port) {
         try {
             this.port = port;
             socket = new DatagramSocket(port);
